@@ -1,34 +1,19 @@
-# weather_platform/urls.py
+# core/urls.py
 
-from django.contrib import admin
-from django.urls import path, include
-from django.shortcuts import redirect
-from core.views import (
-    LocationViewSet, ObservationViewSet, HazardThresholdViewSet,
-    FisherProfileViewSet, risk_now, alerts_list, alerts_trigger,
-    profiles_create, models_status,
-    weather_data, alerts_summary, update_settings, dashboard,
-)
-from rest_framework.routers import DefaultRouter
-
-router = DefaultRouter()
-router.register(r"locations", LocationViewSet, basename="location")
-router.register(r"observations", ObservationViewSet, basename="observations")
-router.register(r"thresholds", HazardThresholdViewSet, basename="thresholds")
-router.register(r"profiles", FisherProfileViewSet, basename="profiles")
+from core.views import send_current_status
+from django.urls import path
+from . import views
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("alerts-summary/", alerts_summary, name="alerts_summary"),
-    path("api/", include(router.urls)),
-    path("api/risk/<int:location_id>/now/", risk_now),
-    path("api/alerts/", alerts_list),
-    path("api/alerts/trigger/", alerts_trigger),
-    path("api/profiles/create/", profiles_create),
-    path("api/models/status/", models_status),
-    path("weather-data/", weather_data, name="weather_data"),
-    path("dashboard/", dashboard, name="dashboard"),          # ✅ single dashboard route
-    path("update-settings/", update_settings, name="update_settings"),
-    path("", lambda request: redirect("login")),   # root → login
-    path("", include("core.urls")),  # PWA views   # # your app routes
+    path("", views.index, name="index"),
+    path("login/", views.user_login, name="login"),
+    path("register/", views.user_register, name="register"),
+    path("logout/", views.user_logout, name="logout"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("fisher/<int:fisher_id>/send-status/", send_current_status, name="send_current_status"),
+    path("settings/update/", views.update_settings, name="update_settings"),
+    path("user/profile/", views.user_profile, name="user_profile"),
+    path("user/nominee/add/", views.add_nominee, name="add_nominee"),
+    path("user/nominee/edit/<int:nominee_id>/", views.edit_nominee, name="edit_nominee"),
+    path("user/nominee/delete/<int:nominee_id>/", views.delete_nominee, name="delete_nominee"),
 ]
